@@ -3,6 +3,7 @@
 #include "menu.h"
 #include "menu_geometry.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace mg = menu_geometry;
@@ -46,7 +47,7 @@ bool facingBasis(Vec3 z, Vec3 up, Mat4& out) {
 
 bool CurvedPanel::hit(Vec3 origin, Vec3 dir, float& u, float& v, float& distance) const {
   const Mat4 toLocal = transposedRotation(orientation);
-  const Vec3 o = transformDir(toLocal, origin - axis);
+  const Vec3 o = transformDir(toLocal, origin - axis) * (1.0f / scale);
   const Vec3 d = transformDir(toLocal, dir);
   // Where the ray meets the cylinder: |o + d t| = radius, ignoring y.
   const float a = d.x * d.x + d.z * d.z;
@@ -63,19 +64,25 @@ bool CurvedPanel::hit(Vec3 origin, Vec3 dir, float& u, float& v, float& distance
     if (pu < u0 || pu > u1 || pv < v0 || pv > v1) continue;
     u = pu;
     v = pv;
-    distance = t;
+    distance = t * scale;  // d is not scaled: t is along the ray in local units
     return true;
   }
   return false;
 }
 
+float menuScale(float lookedAt) {
+  if (!(lookedAt > 0)) return 1.0f;
+  return std::clamp(lookedAt * mg::kInFrontOfLooked, mg::kNearest, mg::kDistance) / mg::kDistance;
+}
+
 void MenuPanels::placeInFrontOf(Vec3 headPosition, const Mat4& frame) {
-  anchor = headPosition + transformDir(frame, {0.0f, 0.0f, mg::kAxisBehind});
+  scale = menuScale(lookedAt);
+  anchor = headPosition + transformDir(frame, {0.0f, 0.0f, mg::kAxisBehind * scale});
   orientation = frame;
 }
 
 Vec3 MenuPanels::front() const {
-  return anchor + transformDir(orientation, {0.0f, 0.0f, -mg::kRadius});
+  return anchor + transformDir(orientation, {0.0f, 0.0f, -mg::kRadius * scale});
 }
 
 void MenuPanels::moveFront(Vec3 point, Vec3 headPosition, Vec3 up) {
@@ -83,7 +90,7 @@ void MenuPanels::moveFront(Vec3 point, Vec3 headPosition, Vec3 up) {
   Mat4 basis;
   if (!facingBasis(normalize(toHead), up, basis)) return;
   orientation = basis;
-  anchor = point + transformDir(basis, {0.0f, 0.0f, mg::kRadius});
+  anchor = point + transformDir(basis, {0.0f, 0.0f, mg::kRadius * scale});
 }
 
 CurvedPanel MenuPanels::panel(const Menu& menu, int id) const {
@@ -93,6 +100,7 @@ CurvedPanel MenuPanels::panel(const Menu& menu, int id) const {
   p.orientation = orientation;
   p.radius = mg::kRadius - mg::kLayerStep;  // the strip lies on the page
   p.pixelScale = mg::kRasterScale;
+  p.scale = scale;
   // The strip's body (below its room for open lists) ends at kStripBottom.
   const float bodyTop = mg::kStripBottom + Menu::kStripBodyHeight / ppm;
   const float stripTop = bodyTop + Menu::kStripBodyY / ppm;

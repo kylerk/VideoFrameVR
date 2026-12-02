@@ -55,6 +55,13 @@ constexpr float kPageGap = 0.03f;     // from the strip up to the browser page
 constexpr int kSourcesWidthPx = 380;  // the sources column left of the page
 constexpr int kSourcesGapPx = 16;     // inner border padding
 
+// Over a stereo picture whose depth the stereo focus knows, the menu opens
+// at this fraction of the distance looked at, so it stands in front of what
+// it covers, scaled down about the eyes to look the same size; never farther
+// than kDistance, nor nearer than kNearest (hands and eyes need room).
+constexpr float kInFrontOfLooked = 0.9f;
+constexpr float kNearest = 0.5f;
+
 // Panels in front of others sit this much closer to the eyes, so the strip's
 // open lists cover the page without flickering.
 constexpr float kLayerStep = 0.01f;

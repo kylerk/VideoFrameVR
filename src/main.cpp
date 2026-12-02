@@ -1912,6 +1912,8 @@ int run(Options opts) {
         settings.focusPrefs.eyeTracking, xr.input().gaze(), headRot, now,
         settings.focusPrefs.gazeCorrect ? gazeCorrection.fit() : GazeFit{});
     FocusOutput focusOut = autofocus.update(focusIn);
+    // The menu opens in front of it (MenuPanels::placeInFrontOf).
+    panel.lookedAt = focusIn.shown ? focusOut.markerDistance : 0.0f;
     focusMarker.update(settings.focusPrefs.showTarget,
                        (focusIn.leftEye + focusIn.rightEye) * 0.5f, headRot, focusOut.marker,
                        focusOut.markerDistance, focusOut.distanceText);

@@ -15,11 +15,11 @@ void placeLight(ControllerLight& light, const CurvedPanel& p) {
   const float width = p.right - p.left, height = p.top - p.bottom;
   const float angle = (p.left + width * (p.u0 + p.u1) * 0.5f) / p.radius;
   const float y = p.top - height * (p.v0 + p.v1) * 0.5f;
-  light.centre = p.axis + transformDir(p.orientation, {p.radius * std::sin(angle), y, -p.radius * std::cos(angle)});
+  light.centre = p.axis + transformDir(p.orientation, Vec3{p.radius * std::sin(angle), y, -p.radius * std::cos(angle)} * p.scale);
   light.right = transformDir(p.orientation, {std::cos(angle), 0, std::sin(angle)});
   light.up = transformDir(p.orientation, {0, 1, 0});
-  light.halfWidth = width * (p.u1 - p.u0) * 0.5f;
-  light.halfHeight = height * (p.v1 - p.v0) * 0.5f;
+  light.halfWidth = width * (p.u1 - p.u0) * 0.5f * p.scale;
+  light.halfHeight = height * (p.v1 - p.v0) * 0.5f * p.scale;
 }
 
 }  // namespace

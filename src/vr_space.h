@@ -25,6 +25,12 @@ Mat4 poseInverse(Vec3 position, Quat orientation);
 // `up` as possible. False if `z` points (nearly) straight along `up`.
 bool facingBasis(Vec3 z, Vec3 up, Mat4& out);
 
+// How much smaller (and nearer) the menu is than at menu_geometry::kDistance
+// for a picture looked at `lookedAt` meters away (0 = not known): a little in
+// front of it, never farther than kDistance nor nearer than kNearest. Scaled
+// about the eyes, it looks just as big.
+float menuScale(float lookedAt);
+
 // The menu: the playback strip in front of the user when the menu opens,
 // and the browser page above it, both on one
 // cylinder around where the eyes were (see menu_geometry.h).
@@ -32,8 +38,12 @@ struct MenuPanels {
   bool open = false;
   Vec3 anchor;       // the cylinder's axis at eye level (tilted with the menu)
   Mat4 orientation;  // Y along the axis, -Z straight ahead
+  float scale = 1.0f;  // all of it about the eyes where it was placed (menuScale)
+  // Meters to what the stereo focus last found looked at, as shown; 0 = none.
+  float lookedAt = 0;
 
-  // In front of the eyes, aligned with `frame` (see menuFrame).
+  // In front of the eyes, aligned with `frame` (see menuFrame), as near as
+  // lookedAt has it (menuScale).
   void placeInFrontOf(Vec3 headPosition, const Mat4& frame);
   // The surface straight ahead at eye level.
   Vec3 front() const;

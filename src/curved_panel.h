@@ -13,8 +13,11 @@ struct CurvedPanel {
   float u0 = 0.0f, u1 = 1.0f;        // the columns of the texture that are shown
   float v0 = 0.0f, v1 = 1.0f;        // ... and its rows
   float pixelScale = 1.0f;  // texture pixels per pixel of what is drawn on it (hover rectangles)
+  // The whole cylinder, and everything on it, times this about its axis:
+  // radius, left..right and top..bottom are before it.
+  float scale = 1.0f;
 
-  Mat4 model() const { return translation(axis) * orientation; }
+  Mat4 model() const { return translation(axis) * orientation * scaling(scale, scale, scale); }
   // Intersects a ray with the shown part; u/v in 0..1 of the whole texture.
   bool hit(Vec3 origin, Vec3 dir, float& u, float& v, float& distance) const;
 };
