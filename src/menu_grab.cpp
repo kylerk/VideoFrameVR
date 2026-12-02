@@ -17,6 +17,6 @@ void MenuGrab::update(const ControllerState& input, const Frame& frame, MenuPane
     const HandState& g = input.hands[hand_];
     panel.moveFront(transformPoint(poseMatrix(g.aimPosition, g.aimOrientation) * startInverse_,
                                    startPoint_),
-                    frame.headPos, frame.up);
+                    frame.headPos, transformDir(panel.orientation, {0.0f, 1.0f, 0.0f}));  // as tilted
   }
 }

@@ -58,9 +58,9 @@ constexpr int kSourcesGapPx = 16;     // inner border padding
 // Over a stereo picture whose depth the stereo focus knows, the menu opens
 // at this fraction of the distance looked at, so it stands in front of what
 // it covers, scaled down about the eyes to look the same size; never farther
-// than kDistance, nor nearer than kNearest (hands and eyes need room).
+// than kDistance, nor nearer than kNearest.
 constexpr float kInFrontOfLooked = 0.9f;
-constexpr float kNearest = 0.5f;
+constexpr float kNearest = 0.1f;
 
 // Panels in front of others sit this much closer to the eyes, so the strip's
 // open lists cover the page without flickering.

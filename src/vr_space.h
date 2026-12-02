@@ -3,6 +3,8 @@
 #include "curved_panel.h"
 #include "xmath.h"
 
+#include <vector>
+
 class Menu;
 
 // Geometry in the room: angles, poses, and where the menu panels float.
@@ -15,8 +17,8 @@ float wrapAngle(float a);
 Vec3 forwardFromYaw(float yaw);
 // The frame things are placed in front of: the head's heading.
 Mat4 headFrame(Quat headOrientation);
-// The frame the menu opens in: the head's heading and pitch with its roll
-// taken out.
+// The frame the menu opens in: the head's heading, pitch and roll, so the
+// menu is level with the eyes.
 Mat4 menuFrame(Quat headOrientation);
 // A tracked pose as a matrix, and its inverse.
 Mat4 poseMatrix(Vec3 position, Quat orientation);
@@ -31,6 +33,12 @@ bool facingBasis(Vec3 z, Vec3 up, Mat4& out);
 // about the eyes, it looks just as big.
 float menuScale(float lookedAt);
 
+// Where the menu lies when it opens, seen from the eyes in head axes (-z
+// ahead, unit vectors): an arc of points across the middle of the playback
+// strip and one across the browser page, each where the cylinder has them.
+// Scaling the menu about the eyes (menuScale) leaves them where they are.
+const std::vector<Vec3>& menuArcDirections();
+
 // The menu: the playback strip in front of the user when the menu opens,
 // and the browser page above it, both on one
 // cylinder around where the eyes were (see menu_geometry.h).
@@ -39,7 +47,8 @@ struct MenuPanels {
   Vec3 anchor;       // the cylinder's axis at eye level (tilted with the menu)
   Mat4 orientation;  // Y along the axis, -Z straight ahead
   float scale = 1.0f;  // all of it about the eyes where it was placed (menuScale)
-  // Meters to what the stereo focus last found looked at, as shown; 0 = none.
+  // Meters to the nearest thing the depth estimator found behind where the
+  // menu would be (else to the focus's target); 0 = none.
   float lookedAt = 0;
 
   // In front of the eyes, aligned with `frame` (see menuFrame), as near as

@@ -1682,7 +1682,6 @@ int run(Options opts) {
       grabFrame.screenHeld = screenControl.holding();
       grabFrame.headValid = headValid;
       grabFrame.headPos = headPos;
-      grabFrame.up = up;
       menuGrab.update(input, grabFrame, panel);
     }
 
@@ -1908,12 +1907,16 @@ int run(Options opts) {
     }
     keyPick.takeResult(running);
     focusIn.now = now;
+    focusIn.behindMenu = &menuArcDirections();
     focusIn.target = focusTargets.update(
         settings.focusPrefs.eyeTracking, xr.input().gaze(), headRot, now,
         settings.focusPrefs.gazeCorrect ? gazeCorrection.fit() : GazeFit{});
     FocusOutput focusOut = autofocus.update(focusIn);
-    // The menu opens in front of it (MenuPanels::placeInFrontOf).
-    panel.lookedAt = focusIn.shown ? focusOut.markerDistance : 0.0f;
+    // The menu opens in front of the nearest thing behind it, else of what
+    // the focus looks at (MenuPanels::placeInFrontOf).
+    panel.lookedAt = !focusIn.shown                    ? 0.0f
+                     : focusOut.nearestBehindMenu > 0 ? focusOut.nearestBehindMenu
+                                                      : focusOut.markerDistance;
     focusMarker.update(settings.focusPrefs.showTarget,
                        (focusIn.leftEye + focusIn.rightEye) * 0.5f, headRot, focusOut.marker,
                        focusOut.markerDistance, focusOut.distanceText);

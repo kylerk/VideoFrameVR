@@ -19,11 +19,8 @@ Vec3 forwardFromYaw(float yaw) { return {-std::sin(yaw), 0.0f, -std::cos(yaw)}; 
 Mat4 headFrame(Quat headOrientation) { return rotationY(yawFromQuat(headOrientation)); }
 
 Mat4 menuFrame(Quat headOrientation) {
-  // Keep the head's pitch, take out its roll.
-  const Vec3 back = transformDir(rotation(headOrientation), {0.0f, 0.0f, 1.0f});
-  Mat4 frame;
-  if (facingBasis(back, {0.0f, 1.0f, 0.0f}, frame)) return frame;
-  return rotationY(yawFromQuat(headOrientation));  // looking straight up or down
+  // The head's heading, pitch and roll: the menu opens level with the eyes.
+  return rotation(headOrientation);
 }
 
 Mat4 poseMatrix(Vec3 position, Quat orientation) {
@@ -73,6 +70,32 @@ bool CurvedPanel::hit(Vec3 origin, Vec3 dir, float& u, float& v, float& distance
 float menuScale(float lookedAt) {
   if (!(lookedAt > 0)) return 1.0f;
   return std::clamp(lookedAt * mg::kInFrontOfLooked, mg::kNearest, mg::kDistance) / mg::kDistance;
+}
+
+const std::vector<Vec3>& menuArcDirections() {
+  static const std::vector<Vec3> directions = [] {
+    constexpr float ppm = mg::kPixelsPerMeter;
+    constexpr int kPoints = 5;  // on each arc, at the middles of equal parts
+    const float bodyTop = mg::kStripBottom + Menu::kStripBodyHeight / ppm;
+    struct Arc {
+      float y, left, right;  // height, and arc length (m) at its ends
+    };
+    const Arc arcs[] = {
+        {mg::kStripBottom + Menu::kStripBodyHeight / ppm / 2, -Menu::kMainWidth / ppm / 2,
+         Menu::kMainWidth / ppm / 2},
+        {bodyTop + mg::kPageGap + Menu::kBrowserHeight / ppm / 2, -Menu::kPageCenterX / ppm,
+         (Menu::kBrowserWidth - Menu::kPageCenterX) / ppm},
+    };
+    std::vector<Vec3> out;
+    for (const Arc& a : arcs)
+      for (int i = 0; i < kPoints; ++i) {
+        const float angle = (a.left + (a.right - a.left) * (i + 0.5f) / kPoints) / mg::kRadius;
+        out.push_back(normalize(Vec3{mg::kRadius * std::sin(angle), a.y,
+                                     mg::kAxisBehind - mg::kRadius * std::cos(angle)}));
+      }
+    return out;
+  }();
+  return directions;
 }
 
 void MenuPanels::placeInFrontOf(Vec3 headPosition, const Mat4& frame) {

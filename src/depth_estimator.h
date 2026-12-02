@@ -93,6 +93,9 @@ struct DepthRequest {
   // match that several depths fit (Ambiguous) is still Ok if it is farther
   // than this and the picture rules this depth out.
   float held = 0;
+  // Whether this measurement may carry the scene-cut thumbnail (when one is
+  // due); false: only the patch is drawn.
+  bool thumbnail = true;
   uint64_t tag = 0;  // handed back with the estimate
 };
 

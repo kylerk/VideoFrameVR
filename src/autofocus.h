@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <vector>
 
 // Where the focus looks: a ray in head axes (-z = straight ahead).
 struct FocusTarget {
@@ -40,6 +41,9 @@ struct FocusInput {
   FocusTarget target;
   SeeThrough seeThrough;  // passthrough: what shows the room is not measured
   double now = 0;  // seconds
+  // Where the menu would be (head axes, menuArcDirections()): measured in
+  // turn whenever the focus leaves the estimator idle, in any focus mode.
+  const std::vector<Vec3>* behindMenu = nullptr;
 };
 
 struct FocusOutput {
@@ -48,6 +52,9 @@ struct FocusOutput {
   bool automatic = false;
   Vec3 marker;         // the measured direction (local space), for the marker
   std::string distanceText;  // corrected distance, centred on the marker
+  // The nearest distance (meters, from the cameras) measured lately across
+  // FocusInput::behindMenu; 0 = none known.
+  float nearestBehindMenu = 0;
 };
 
 // Stereo focus for the running video: no correction, a manual distance, or
@@ -70,6 +77,10 @@ class Autofocus {
 
  private:
   void startOver(bool newContent, const char* why);
+  // Measures the next point behind the menu if the estimator is free, takes
+  // in `e` if it is one of them, and returns the nearest lately measured.
+  float behindMenu(const FocusInput& in, const DepthEstimate* e,
+                   const std::function<Vec3(Vec3)>& toVideo);
   void report(double now, bool settled);
 
   DepthEstimator estimator_;
@@ -99,4 +110,16 @@ class Autofocus {
   double lastPosition_ = -1, lastNow_ = 0;
   double textAt_ = -1;
   std::string distanceText_;
+  // behindMenu(): each point's last good distance and when it was measured
+  // (-1 none), the next point to measure, when the last one was asked for,
+  // and what they were measured on (a change forgets them).
+  struct MenuPoint {
+    float distance = 0;
+    double at = -1;
+  };
+  std::vector<MenuPoint> menuPoints_;
+  size_t menuNext_ = 0;
+  double menuAskedAt_ = -1;
+  uint64_t menuEpoch_ = 0;
+  std::string menuKey_;
 };

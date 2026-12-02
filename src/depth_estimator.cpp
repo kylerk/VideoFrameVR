@@ -1135,7 +1135,8 @@ bool DepthEstimator::request(const DepthRequest& q) {
   const int height = n + 2 * marginRows(step, n) + 2 * reach;
   // A cut is told from the thumbnail before it: after forgetVideo(), one at once.
   const auto now = std::chrono::steady_clock::now();
-  job.thumbnail = job.forget || now - thumbnailAt_ >= std::chrono::duration<double>(kThumbEvery);
+  job.thumbnail = job.forget ||
+                  (q.thumbnail && now - thumbnailAt_ >= std::chrono::duration<double>(kThumbEvery));
   job.stride = width;
   job.width = width;
   job.height = height;
